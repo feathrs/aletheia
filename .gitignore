@@ -1,0 +1,6 @@
+/target
+node_modules
+dist
+packages/*/dist
+*.sock
+.DS_Store

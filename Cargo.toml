@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/aletheia-types",
+    "crates/aletheia-proto",
+    "crates/aletheia-assess",
+    "crates/aletheia-trust",
+    "crates/aletheia-store",
+    "crates/aletheia-core",
+    "crates/aletheia-transport",
+    "crates/aletheia-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/feathrs/aletheia"
+authors = ["feathrs"]
+
+[workspace.dependencies]
+aletheia-assess = { path = "crates/aletheia-assess" }
+aletheia-core = { path = "crates/aletheia-core" }
+aletheia-proto = { path = "crates/aletheia-proto" }
+aletheia-store = { path = "crates/aletheia-store" }
+aletheia-transport = { path = "crates/aletheia-transport" }
+aletheia-trust = { path = "crates/aletheia-trust" }
+aletheia-types = { path = "crates/aletheia-types" }
+
+anyhow = "1"
+async-trait = "0.1"
+prost = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-stream = "0.1"
+tonic = "0.12"
+tonic-build = "0.12"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4", "serde"] }

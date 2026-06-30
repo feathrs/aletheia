@@ -1,0 +1,13 @@
+[package]
+name = "aletheia-assess"
+description = "Content assessment interfaces for Aletheia"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+aletheia-types = { workspace = true }
+async-trait = { workspace = true }
+thiserror = { workspace = true }

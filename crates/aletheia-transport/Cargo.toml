@@ -1,0 +1,19 @@
+[package]
+name = "aletheia-transport"
+description = "Transport layer for Aletheia (gRPC via Tonic)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+aletheia-core = { workspace = true }
+aletheia-proto = { workspace = true }
+aletheia-types = { workspace = true }
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+tokio = { workspace = true }
+tokio-stream = { workspace = true }
+tonic = { workspace = true }
+tracing = { workspace = true }

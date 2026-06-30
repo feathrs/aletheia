@@ -1,0 +1,158 @@
+syntax = "proto3";
+
+package aletheia.v1;
+
+// Consumer-scoped identifier. Platforms map their native IDs into scope + namespace + id.
+message ScopedId {
+  string scope = 1;
+  string namespace = 2;
+  string id = 3;
+}
+
+// User identity is opaque to Aletheia; the consumer supplies attributes it wants considered.
+message UserRef {
+  ScopedId identity = 1;
+  map<string, string> attributes = 2;
+}
+
+message EventDisposition {
+  Visibility visibility = 1;
+  RuleOverrides rules = 2;
+}
+
+enum Visibility {
+  VISIBILITY_UNSPECIFIED = 0;
+  VISIBILITY_PUBLIC = 1;
+  VISIBILITY_MODERATORS = 2;
+  VISIBILITY_PRIVATE = 3;
+  VISIBILITY_INTERNAL = 4;
+}
+
+message RuleOverrides {
+  repeated string disabled_rules = 1;
+  repeated string enabled_rules = 2;
+}
+
+message ModerationEvent {
+  string event_id = 1;
+  int64 observed_at_ms = 2;
+  ScopedId context = 3;
+  optional EventDisposition disposition = 4;
+  oneof kind {
+    PresenceEvent presence = 10;
+    ContentEvent content = 11;
+    NonContentEvent non_content = 12;
+  }
+}
+
+message PresenceEvent {
+  UserRef user = 1;
+  PresenceKind kind = 2;
+}
+
+enum PresenceKind {
+  PRESENCE_KIND_UNSPECIFIED = 0;
+  PRESENCE_KIND_JOIN = 1;
+  PRESENCE_KIND_LEAVE = 2;
+  PRESENCE_KIND_PART = 3;
+}
+
+message ContentEvent {
+  UserRef author = 1;
+  string body = 2;
+  ContentKind kind = 3;
+  map<string, string> metadata = 4;
+}
+
+enum ContentKind {
+  CONTENT_KIND_UNSPECIFIED = 0;
+  CONTENT_KIND_MESSAGE = 1;
+  CONTENT_KIND_COMMAND = 2;
+  CONTENT_KIND_EDIT = 3;
+}
+
+message NonContentEvent {
+  UserRef actor = 1;
+  NonContentKind kind = 2;
+  map<string, string> metadata = 3;
+}
+
+enum NonContentKind {
+  NON_CONTENT_KIND_UNSPECIFIED = 0;
+  NON_CONTENT_KIND_FOLLOW = 1;
+  NON_CONTENT_KIND_SUBSCRIBE = 2;
+  NON_CONTENT_KIND_REACTION = 3;
+  NON_CONTENT_KIND_RAID = 4;
+  NON_CONTENT_KIND_CHANNEL_POINTS = 5;
+}
+
+message AssessmentScores {
+  double content_risk = 1;
+  double trust_risk = 2;
+  double behavior_risk = 3;
+  repeated string signals = 4;
+}
+
+message Verdict {
+  string event_id = 1;
+  VerdictAction action = 2;
+  double combined_score = 3;
+  AssessmentScores scores = 4;
+  repeated string reasons = 5;
+  VerdictHints hints = 6;
+}
+
+enum VerdictAction {
+  VERDICT_ACTION_UNSPECIFIED = 0;
+  VERDICT_ACTION_ALLOW = 1;
+  VERDICT_ACTION_FLAG = 2;
+  VERDICT_ACTION_RESTRICT = 3;
+  VERDICT_ACTION_REMOVE = 4;
+  VERDICT_ACTION_SANCTION = 5;
+}
+
+message VerdictHints {
+  optional uint32 timeout_secs = 1;
+  optional string message = 2;
+  map<string, string> platform_actions = 3;
+}
+
+message ModerationRequest {
+  oneof payload {
+    SubmitEvent submit = 1;
+    SessionConfig configure = 2;
+  }
+}
+
+message SubmitEvent {
+  ModerationEvent event = 1;
+}
+
+message SessionConfig {
+  string session_id = 1;
+  map<string, string> metadata = 2;
+}
+
+message ModerationResponse {
+  oneof payload {
+    Verdict verdict = 1;
+    Ack ack = 2;
+  }
+}
+
+message Ack {
+  string reference = 1;
+  string message = 2;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool ready = 1;
+  string version = 2;
+}
+
+service ModerationService {
+  rpc Moderate(stream ModerationRequest) returns (stream ModerationResponse);
+  rpc Health(HealthRequest) returns (HealthResponse);
+}

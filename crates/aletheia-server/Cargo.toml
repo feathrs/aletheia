@@ -1,0 +1,21 @@
+[package]
+name = "aletheia-server"
+description = "Aletheia moderation sidecar binary"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "aletheia-server"
+path = "src/main.rs"
+
+[dependencies]
+aletheia-core = { workspace = true }
+aletheia-transport = { workspace = true }
+anyhow = { workspace = true }
+clap = { version = "4", features = ["derive", "env"] }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
