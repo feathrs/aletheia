@@ -1,11 +1,15 @@
 [package]
 name = "aletheia-server"
-description = "Aletheia moderation sidecar binary"
+description = "Aletheia moderation sidecar: gRPC transport embedding the core engine"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
+
+[lib]
+name = "aletheia_server"
+path = "src/lib.rs"
 
 [[bin]]
 name = "aletheia-server"
@@ -13,9 +17,15 @@ path = "src/main.rs"
 
 [dependencies]
 aletheia-core = { workspace = true }
-aletheia-transport = { workspace = true }
 anyhow = { workspace = true }
+async-trait = { workspace = true }
 clap = { version = "4", features = ["derive", "env"] }
+prost = { workspace = true }
 tokio = { workspace = true }
+tokio-stream = { workspace = true }
+tonic = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
+
+[build-dependencies]
+tonic-build = { workspace = true }

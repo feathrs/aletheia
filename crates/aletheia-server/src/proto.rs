@@ -1,4 +1,4 @@
-//! Generated protobuf types and conversions to [`aletheia_types`] domain values.
+//! Generated protobuf types and conversions to [`aletheia_core`] domain values.
 
 pub mod v1 {
     tonic::include_proto!("aletheia.v1");
@@ -8,7 +8,7 @@ pub use v1::moderation_service_client::ModerationServiceClient;
 pub use v1::moderation_service_server::{ModerationService, ModerationServiceServer};
 pub use v1::*;
 
-use aletheia_types as domain;
+use aletheia_core as domain;
 
 pub fn scoped_id_to_proto(id: &domain::ScopedId) -> v1::ScopedId {
     v1::ScopedId {

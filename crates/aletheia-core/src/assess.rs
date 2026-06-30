@@ -1,6 +1,9 @@
 //! Content assessment: inspect message bodies and content metadata.
 
-use aletheia_types::{ContentEvent, ContentScore, EventDisposition, ModerationEvent, ScopedId};
+use crate::types::{
+    ContentEvent, ContentKind, ContentScore, EventDisposition, ModerationEvent, RiskScore,
+    ScopedId,
+};
 use async_trait::async_trait;
 use thiserror::Error;
 
@@ -42,7 +45,7 @@ impl ContentAssessor for PassthroughAssessor {
     }
 }
 
-/// Basic heuristic assessor scaffold: flags empty-command abuse patterns.
+/// Basic heuristic assessor scaffold: flags link and oversized content patterns.
 pub struct HeuristicAssessor;
 
 #[async_trait]
@@ -52,8 +55,6 @@ impl ContentAssessor for HeuristicAssessor {
         content: &ContentEvent,
         _ctx: AssessmentContext<'_>,
     ) -> Result<ContentScore, AssessError> {
-        use aletheia_types::{ContentKind, RiskScore};
-
         let body = content.body.trim();
         let mut signals = Vec::new();
         let mut risk = 0.0_f64;

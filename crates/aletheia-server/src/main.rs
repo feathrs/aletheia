@@ -1,5 +1,4 @@
-use aletheia_core::{EngineDeps, ModerationEngine};
-use aletheia_transport::{prepare_uds, EventTransport, GrpcTransport, TransportConfig};
+use aletheia_server::{prepare_uds, scaffold_engine, EventTransport, GrpcTransport, TransportConfig};
 use clap::Parser;
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -39,7 +38,7 @@ async fn main() -> anyhow::Result<()> {
         }
     };
 
-    let engine = Arc::new(ModerationEngine::new(EngineDeps::scaffold_in_memory()));
+    let engine = Arc::new(scaffold_engine());
     let transport = Arc::new(GrpcTransport::new(config, engine));
 
     info!("aletheia moderation sidecar ready");

@@ -5,38 +5,25 @@ Moderation sidecar for chat bots (e.g. KumaBot). Aletheia consumes a platform-ag
 ## Architecture
 
 ```
-KumaBot (Node) ──gRPC stream──► aletheia-server (Rust)
+KumaBot (Node) ──gRPC stream──► aletheia-server
                                       │
-                    ┌─────────────────┼─────────────────┐
-                    ▼                 ▼                 ▼
-              ContentAssessor   TrustEvaluator   BehaviorAnalyzer
-                    │                 │                 │
-                    └────────────┬────┴────────┬────────┘
-                                 ▼             ▼
-                          ModerationEngine   StoreBundle
-                                 │
-                                 ▼
-                            Verdict stream
+                                      ├─ embeds aletheia-core (engine)
+                                      └─ glues concrete stores (memory, …)
 ```
 
 ## Crates
 
 | Crate | Role |
 |---|---|
-| `aletheia-types` | Platform-agnostic events, scores, verdicts |
-| `aletheia-proto` | Protobuf + gRPC codegen |
-| `aletheia-assess` | Content assessment trait |
-| `aletheia-trust` | Trust + behavior analysis traits |
-| `aletheia-store` | Trust and correlation persistence traits |
-| `aletheia-core` | Orchestration and verdict resolution |
-| `aletheia-transport` | gRPC transport (Tonic) |
-| `aletheia-server` | Runnable sidecar binary |
+| `aletheia-core` | Domain types, traits (`ContentAssessor`, `TrustStore`, …), orchestration |
+| `aletheia-server` | Proto, gRPC transport, sidecar binary, runtime glue |
+
+Concrete persistence backends (in-memory today; SQLite later) live in the server crate and implement core traits. A durable backend can later be extracted to its own crate and wired in alongside core.
 
 ## Running
 
 ```bash
 cargo run -p aletheia-server
-# or via unix socket:
 cargo run -p aletheia-server -- --uds /tmp/aletheia.sock
 ```
 
@@ -46,12 +33,10 @@ See `packages/aletheia-client` for the companion library that wraps gRPC and pro
 
 ## Event model
 
-Events are submitted by the consumer with consumer-defined [`ScopedId`](crates/aletheia-types/src/lib.rs) values:
+Events are submitted by the consumer with consumer-defined scoped IDs:
 
 - **Presence** — join/leave/part
 - **Content** — messages, commands, edits
 - **NonContent** — follows, reactions, raids, etc.
 
-Each event may include an [`EventDisposition`](crates/aletheia-types/src/lib.rs) with visibility hints and per-event rule overrides.
-
-Verdict actions (`Allow`, `Flag`, `Restrict`, `Remove`, `Sanction`) are semantic; the bot maps them to platform-specific enforcement.
+Each event may include a disposition with visibility hints and per-event rule overrides. Verdict actions are semantic; the bot maps them to platform-specific enforcement.

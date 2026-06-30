@@ -1,6 +1,6 @@
 [package]
 name = "aletheia-core"
-description = "Moderation orchestration: combines content, trust, and behavior into verdicts"
+description = "Moderation core: domain types, traits, and orchestration"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,11 +8,8 @@ repository.workspace = true
 authors.workspace = true
 
 [dependencies]
-aletheia-assess = { workspace = true }
-aletheia-store = { workspace = true }
-aletheia-trust = { workspace = true }
-aletheia-types = { workspace = true }
 async-trait = { workspace = true }
+serde = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 

@@ -1,12 +1,12 @@
-//! Transport abstractions and gRPC server implementation.
+//! gRPC transport for the moderation sidecar.
 
 use aletheia_core::ModerationEngine;
-use aletheia_proto::{
+use crate::proto::{
     event_from_proto, moderation_service_server::ModerationService as GrpcModerationService,
     moderation_service_server::ModerationServiceServer, verdict_to_proto, Ack, HealthRequest,
     HealthResponse, ModerationRequest, ModerationResponse,
 };
-use aletheia_types::ModerationEvent;
+use aletheia_core::ModerationEvent;
 use async_trait::async_trait;
 use std::net::SocketAddr;
 use std::path::Path;
@@ -16,7 +16,7 @@ use tonic::transport::Server;
 use tonic::{Request, Response, Status, Streaming};
 use tracing::{error, info, warn};
 
-/// Abstraction over ingress transports (gRPC today; WebSocket/UDS later).
+/// Abstraction over ingress transports (gRPC today; additional transports later).
 #[async_trait]
 pub trait EventTransport: Send + Sync {
     async fn serve(self: Arc<Self>) -> anyhow::Result<()>;
@@ -119,7 +119,7 @@ async fn handle_request(
     tx: &tokio::sync::mpsc::Sender<Result<ModerationResponse, Status>>,
     req: ModerationRequest,
 ) {
-    use aletheia_proto::moderation_request::Payload;
+    use crate::proto::moderation_request::Payload;
 
     match req.payload {
         Some(Payload::Submit(submit)) => {
@@ -132,7 +132,7 @@ async fn handle_request(
                 Ok(verdict) => {
                     let _ = tx
                         .send(Ok(ModerationResponse {
-                            payload: Some(aletheia_proto::moderation_response::Payload::Verdict(
+                            payload: Some(crate::proto::moderation_response::Payload::Verdict(
                                 verdict_to_proto(&verdict),
                             )),
                         }))
@@ -147,7 +147,7 @@ async fn handle_request(
         Some(Payload::Configure(cfg)) => {
             let _ = tx
                 .send(Ok(ModerationResponse {
-                    payload: Some(aletheia_proto::moderation_response::Payload::Ack(Ack {
+                    payload: Some(crate::proto::moderation_response::Payload::Ack(Ack {
                         reference: cfg.session_id,
                         message: "session configured".into(),
                     })),

@@ -1,7 +1,8 @@
 //! User trust evaluation and cross-event behavior analysis.
 
-use aletheia_types::{
-    BehaviorScore, EventKind, ModerationEvent, TrustScore, UserRef, ScopedId,
+use crate::types::{
+    BehaviorScore, EventKind, ModerationEvent, PresenceKind, RiskScore, ScopedId, TrustScore,
+    UserRef,
 };
 use async_trait::async_trait;
 use thiserror::Error;
@@ -90,14 +91,12 @@ impl BehaviorAnalyzer for PassthroughBehaviorAnalyzer {
     async fn observe_verdict(&self, _event: &ModerationEvent, _verdict_action: &str) {}
 }
 
-/// Scaffold analyzer: elevates risk for rapid presence joins without content history.
-pub struct JoinBurstAnalyzer {
-    // In production this would be backed by CorrelationStore; kept local for scaffold.
-}
+/// Scaffold analyzer: elevates risk for presence joins.
+pub struct JoinBurstAnalyzer;
 
 impl JoinBurstAnalyzer {
     pub fn new() -> Self {
-        Self {}
+        Self
     }
 }
 
@@ -114,8 +113,6 @@ impl BehaviorAnalyzer for JoinBurstAnalyzer {
         event: &ModerationEvent,
         _ctx: BehaviorContext<'_>,
     ) -> Result<BehaviorScore, BehaviorError> {
-        use aletheia_types::{PresenceKind, RiskScore};
-
         if let EventKind::Presence(p) = &event.kind {
             if matches!(p.kind, PresenceKind::Join) {
                 return Ok(BehaviorScore {
@@ -140,8 +137,6 @@ impl TrustEvaluator for AttributeTrustEvaluator {
         user: &UserRef,
         ctx: TrustContext<'_>,
     ) -> Result<TrustScore, TrustError> {
-        use aletheia_types::RiskScore;
-
         let mut risk = 0.0_f64;
         let mut signals = Vec::new();
 
